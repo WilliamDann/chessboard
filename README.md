@@ -2,6 +2,8 @@
 
 Reusable React components for interactive chess UIs. The project combines [`chessground`](https://github.com/lichess-org/chessground) for the board with [`chessops`](https://github.com/niklasf/chessops) for positions and PGN game data.
 
+![Analysis component demo](docs/analysis-demo.png)
+
 ## Features
 
 - Interactive chessboard connected to a shared game state.
