@@ -1,48 +1,35 @@
 # Developer Guide
 
-This guide explains how the chess components share state, how moves flow from the board into the game tree, and how to compose a chess UI from the provided components. The examples follow the implementation in `src/components` and `src/context`.
+This guide shows how the chess state, reducer, and UI components fit together. For signatures and the full component list, see the [API Reference](api.md).
 
-## Architecture at a glance
+## Wrap your UI in `ChessContext`
 
-The main data flow is:
-
-1. `ChessContext` initializes state from PGN (or creates an empty game) and provides it to its descendants.
-2. UI components read the current games and selected position with `useChessState()`.
-3. Components request changes through `useChessActions()`.
-4. `chessReducer` applies each action and returns the next state.
-5. React renders the board, move tree, and editors from that updated state.
-
-`Analysis` is one complete layout using this system. It is not the state provider: wrap it, or your own component composition, in `ChessContext`.
-
-## Start with the shared context
-
-The components that show or edit a game need to live under `ChessContext`:
+`ChessContext` owns the shared game state. Pass optional PGN to seed it; otherwise it creates one empty game.
 
 ```tsx
 import { Analysis, ChessContext } from "chessboard";
 
 export function ChessApp() {
   return (
-    <ChessContext>
+      <ChessContext>
       <Analysis />
     </ChessContext>
   );
 }
 ```
 
-`ChessContext` accepts optional PGN text. It uses that text to initialize the game list; when no games are loaded, it starts with one empty game:
+`Analysis` is a ready-made UI, not a provider. You can wrap your own components instead. The `pgn` prop initializes the state; changing it later does not reset the game.
 
-```tsx
-<ChessContext pgn={initialPgn}>
-  <Analysis />
-</ChessContext>
-```
+## How state flows
 
-The provider is separate from the UI so that it can also wrap a custom layout. The `pgn` prop seeds state during initialization; it is not a controlled value that automatically replaces state on every prop change.
+1. `ChessContext` initializes `{ games, selected }` and provides it to descendants.
+2. Components read it with `useChessState()`.
+3. Components request changes with `useChessActions()` (or raw `useChessDispatch()`).
+4. `chessReducer` applies each action; React renders the updated state.
 
-## Understand the state: games and a selected path
+The reducer centralizes changes to games and move trees. Components do not edit PGN nodes directly.
 
-The shared `ChessState` is:
+## State and position paths
 
 ```ts
 type ChessState = {
@@ -51,142 +38,45 @@ type ChessState = {
 };
 ```
 
-- `games` is an array of `chessops` PGN games. Moves are represented as a tree, so alternate lines are stored alongside the main line.
-- `selected` is a path into that tree. Its first number is the game index; each following number selects a child move. `[0]` selects the starting position of the first game, and `[0, 0, 0]` follows the first child twice.
+`selected` is a path: the first number is the game index; each remaining number selects a child move. `[0]` means the first game's starting position; `[0, 0]` means its first move. Child index `0` is the main line; later indices are variations.
 
-Use `lookup` to resolve a path into its game, move-tree node, and chess position. `SideToMove.tsx` follows this pattern:
-
-```tsx
-import { lookup, useChessState } from "chessboard";
-
-function SideToMove() {
-  const { games, selected } = useChessState();
-  const { position } = lookup(games, selected);
-
-  return <span>{position.turn} to move</span>;
-}
-```
-
-Deriving the current position from the shared path avoids separate, potentially out-of-sync state for the board, move list, and editors.
-
-## The reducer is the state transition layer
-
-`src/context/ChessReducer.ts` defines the action types and routes each action to a focused helper. Actions cover selecting a path, adding moves/games/positions, updating node data, reordering or deleting a variation, trimming a line, and editing a PGN header.
-
-Examples of reducer actions are:
-
-```ts
-{ type: "select", path: [0, 0] }
-{ type: "add", move }
-{ type: "update", path: [0, 0], data: { comments: [] } }
-```
-
-For example, `src/context/add.ts` looks up the current position when adding a move, rejects illegal moves, converts a legal move to SAN, and adds or reuses the corresponding child in the move tree. The `select` helper changes the selected path. Other helpers make their specific tree or metadata changes.
-
-This centralizes the game mutations: UI components request changes rather than directly editing PGN nodes.
-
-## Context hooks and action helpers
-
-`src/context/ChessContext.tsx` uses React's `useReducer` with `chessReducer`. It provides state and dispatch through separate React contexts:
-
-- `useChessState()` reads the current `ChessState`.
-- `useChessDispatch()` exposes the raw reducer dispatch function.
-- `useChessActions()` wraps dispatch in named methods for common UI operations.
-
-The context hooks throw an error if used outside `<ChessContext>`. Most UI components should use `useChessActions()` rather than dispatching raw action objects:
+Use `lookup` to get the position at a path:
 
 ```tsx
-import { useChessActions, useChessState } from "chessboard";
+const { games, selected } = useChessState();
+const { game, node, position } = lookup(games, selected);
+```
 
-function GameControls() {
+## Read and update state
+
+Use `useChessActions()` for common operations:
+
+```tsx
+function StartButton() {
   const { selected } = useChessState();
   const actions = useChessActions();
 
-  return (
-    <button onClick={() => actions.select([selected[0]])}>
-      Go to the start of this game
-    </button>
-  );
+  return <button onClick={() => actions.select([selected[0]])}>Start</button>;
 }
 ```
 
-Action helpers include `select`, `addMove`, `addPosition`, `addGame`, `addGames`, `updateNode`, `setHeader`, `deleteGame`, `deleteVariation`, `trimBefore`, `trimAfter`, `reorderVariation`, `promoteVariation`, `moveVariationUp`, and `moveVariationDown`.
+The actions cover selecting moves, adding games and moves, editing comments or headers, and managing variations. See the [API Reference](api.md#state-and-actions) for all methods. Context hooks must be called inside `<ChessContext>`.
 
-## Connect a board gesture to the game tree
+## How a board move is recorded
 
-`src/components/Chessboard.tsx` resolves the selected position, converts it to FEN, and passes it to the lower-level `Chessground` wrapper. When Chessground reports a move, the component converts its square names into a `chessops` move and calls `actions.addMove`:
+`Chessboard.tsx` looks up the selected position, converts it to FEN, and passes it to `Chessground`. On a board move, it converts the source and destination squares to a `chessops` move and calls `actions.addMove(...)`.
 
-```tsx
-const state = useChessState();
-const actions = useChessActions();
-const { game, node, position } = lookup(state.games, state.selected);
-const fen = makeFen(position.toSetup());
+The reducer checks that the move is legal, stores it in the PGN move tree, and updates the selection. The board and other context consumers then render the new position. `Chessground` is the lower-level board wrapper; `Chessboard` connects it to chess state.
 
-return (
-  <Chessground
-    fen={fen}
-    config={AnalysisConfig}
-    shapes={shapes}
-    onShapesChange={handleShapesChange}
-    onMove={(origin, destination) => {
-      actions.addMove({
-        from: parseSquare(origin),
-        to: parseSquare(destination),
-      } as Move);
-    }}
-  />
-);
-```
+## Compose the interface
 
-The reducer validates and records the move. The updated state then causes the board and other subscribed components to render from the new selection. `Chessground.tsx` wraps the Chessground API and handles FEN, legal destinations, board configuration, and drawing callbacks; `Chessboard.tsx` connects those callbacks to the chess context.
+`Analysis.tsx` combines:
 
-## Build a move tree and editors from the same state
+- `Chessboard` and `SideToMove` for the current position
+- `MoveTree` and `ArrowNavigation` for move selection and keyboard navigation
+- `GameSelector`, `CommentEditor`, `NAGEditor`, `VariationEditor`, `HeaderEditor`, and `ImportExport` for editing
 
-`src/components/MoveTree.tsx` reads `games` and `selected` from context and renders `MoveTreeNode` components for the game's main line and variations. Selecting a move calls `actions.select(path)`. `ArrowNavigation.tsx` uses the same path and `lookup` helpers to provide keyboard navigation.
-
-Editors follow the same read-and-dispatch pattern:
-
-- `CommentEditor.tsx` resolves the selected node's comments and calls `actions.updateNode(...)` when submitted.
-- `VariationEditor.tsx` uses the selected path to identify a branch to promote, reorder, delete, or trim.
-- `GameSelector.tsx` selects, adds, and removes games.
-- `HeaderEditor.tsx` edits PGN headers.
-- `ImportExport.tsx` reads and applies PGN text.
-- `NAGEditor.tsx` edits move annotations.
-
-You can use these components directly or use the hooks and helpers in custom components. Keep the provider above every component that uses one of the context hooks.
-
-## Use `Analysis` as a complete example
-
-`src/components/Analysis.tsx` composes reusable pieces into a complete analysis interface. It puts the board and move tree into an arrow-key navigation region, then places game, comment, annotation, variation, header, and PGN editors in a tray:
-
-```tsx
-import { MessageCircle, Clipboard, Tags, GitBranch, ListChevronsDownUp } from "lucide-react";
-
-<ArrowNavigation className="analysis-panel">
-  <div className="analysis-board">
-    <Chessboard />
-    <SideToMove />
-  </div>
-  <MoveTree />
-</ArrowNavigation>
-
-<Tray>
-  <EditorRow panelPlacement="above" editors={[
-    { label: "Games", icon: <ListChevronsDownUp />, editor: <GameSelector /> },
-    { label: "Comment", icon: <MessageCircle />, editor: <CommentEditor /> },
-    { label: "Annotation", icon: <span aria-hidden="true">!?</span>, editor: <NAGEditor /> },
-    { label: "Variations", icon: <GitBranch />, editor: <VariationEditor /> },
-    { label: "Headers", icon: <Tags />, editor: <HeaderEditor /> },
-    { label: "Import/Export", icon: <Clipboard />, editor: <ImportExport /> },
-  ]} />
-</Tray>
-```
-
-The complete component wraps this in a `<main>` and imports `analysis.css`. Since all these parts read or update the same context, selecting a move updates the board, move tree, side-to-move indicator, and editor contents together.
-
-## Compose a custom layout
-
-Only use the pieces your UI needs. All state-aware pieces must remain under the same provider:
+For a smaller UI, use only the components you need:
 
 ```tsx
 import { ChessContext, Chessboard, MoveTree } from "chessboard";
@@ -194,15 +84,11 @@ import { ChessContext, Chessboard, MoveTree } from "chessboard";
 function CompactChessUI() {
   return (
     <ChessContext>
-      <div className="chess-layout">
-        <Chessboard />
-        <MoveTree />
-      </div>
+      <Chessboard />
+      <MoveTree />
     </ChessContext>
   );
 }
 ```
 
-## API reference
-
-For provider props, hooks, reducer actions, path helpers, and component props, see the separate [API Reference](api.md).
+All state-aware components must be descendants of the same provider. For component props, reducer actions, and other exports, continue to the [API Reference](api.md).

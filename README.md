@@ -25,7 +25,7 @@ import { Analysis, ChessContext } from "chessboard";
 
 export function ChessApp() {
   return (
-      <ChessContext>
+    <ChessContext>
       <Analysis />
     </ChessContext>
   );
