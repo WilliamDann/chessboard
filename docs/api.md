@@ -57,7 +57,7 @@ Each method dispatches an action and returns `void`.
 | `promoteVariation(path: PositionPath)` | Move a line to sibling index `0`. |
 | `moveVariationUp(path: PositionPath)` / `moveVariationDown(path: PositionPath)` | Move a line one sibling slot toward the start or end. |
 
-Invalid paths and illegal moves generally leave state unchanged rather than returning an error.
+Illegal moves and some invalid move-tree paths leave state unchanged. Paths are not uniformly validated: `select(path)` stores the path as given, while operations that resolve a game may throw for an invalid game index. `lookup()` throws for invalid paths, starting positions, or SAN, so callers should pass valid paths.
 
 ### Reducer and path helpers
 
