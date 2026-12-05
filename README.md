@@ -9,14 +9,21 @@ Reusable React components for interactive chess UIs. The project combines [`ches
 - Reusable board, move-tree, navigation, and editor components.
 - A ready-made analysis interface.
 
-## Quick start
+## Install
 
-React 19 is a peer dependency. For local development, install dependencies and build the package:
+React 19 is a peer dependency. In a React 19 project, install the package with:
 
 ```sh
-npm install
-npm run build
+npm install chessboard
 ```
+
+If you are starting a new React app, install React and React DOM as well:
+
+```sh
+npm install chessboard react@^19 react-dom@^19
+```
+
+## Quick start
 
 Wrap the provided UI in `ChessContext`. Optionally pass PGN to seed the initial game state:
 
@@ -44,6 +51,6 @@ See the [Developer Guide](docs/guide.md) for the state model, reducer and contex
 npm run build
 ```
 
-The build emits JavaScript and type declarations to `dist/`.
+The build emits JavaScript and type declarations to `dist/`, and copies the component styles alongside the compiled files. `npm pack` and `npm publish` run this build automatically.
 
-Components import CSS alongside their source files, and `Analysis` imports its own layout stylesheet. The TypeScript build does not copy CSS, so make sure your app or package pipeline includes the required styles and supports CSS imports.
+The components import CSS from the package, including Chessground's board styles. Use an app bundler that supports CSS imports (such as Vite) so these styles and the referenced Chessground assets are included in your app.
