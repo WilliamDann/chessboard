@@ -1,50 +1,50 @@
 # Developer Guide
 
-This guide explains the main concepts behind the library and the role each one plays. For exact exports, signatures, and props, see the [API Reference](api.md).
+This guide focuses on the library's state model: what `ChessContext` owns, how actions describe changes, and how the reducer applies them. The UI components are consumers of that model, not the center of it. For exact exports and signatures, see the [API Reference](api.md).
 
-## The pieces at a glance
+## The mental model
 
-The library separates chess data, state management, and presentation:
+The library has three main parts:
 
-| Piece | Role |
-| --- | --- |
-| `chessops` | Represents chess positions and PGN games, parses moves, and checks legality. |
-| `ChessContext` | Makes the current games and selected position available to React components. |
-| `chessReducer` | Applies requested changes to games, move trees, and selection. |
-| `Chessboard` and `MoveTree` | Present and interact with the current game state. |
-| `Chessground` | Draws and handles interaction with the board; it does not use the chess context. |
-| `Analysis` | Combines the board, move tree, navigation, and editors into a ready-made interface. |
+1. **Game data** is represented by `chessops` PGN games and their move trees.
+2. **`ChessState`** holds the games and identifies the currently selected position.
+3. **`ChessContext` and `chessReducer`** make that state available to React and apply requested changes.
 
-The intended flow is: a component reads the current state, requests a change through an action, the reducer updates the state, and React renders the result.
+The flow is: a caller reads state, dispatches an action, the reducer returns the next state, and consumers render from it. The model can be used through the React context, or the exported reducer can be called directly by code that manages state another way.
 
-## 1. Games and move trees are the data model
+## Game data: games contain move trees
 
-The `games` field is an array of `chessops` PGN games. A game contains headers, comments, and a move tree. Each move-tree node stores move data such as SAN, comments, and NAG annotations; its children are the possible next moves.
+The state stores an array of `chessops` PGN games. Each game has headers, comments, and a move tree. Nodes store move data such as SAN, comments, and NAG annotations. A node's children represent the possible continuations from that move.
 
-The first child (`children[0]`) is treated as the main line. Additional children are variations. This is why the library can represent several games and multiple continuations without flattening the PGN into a move list.
+The first child (`children[0]`) is the main line; later children are variations. This tree structure preserves alternate lines as part of the game data rather than treating a game as one flat sequence.
 
-## 2. `ChessState` tracks the games and current position
+## State: games plus a selected path
 
-The shared state has two fields:
+The central state shape is:
 
 ```ts
+import type { Game, PgnNodeData } from "chessops/pgn";
+import type { PositionPath } from "chessboard";
+
 type ChessState = {
   games: Game<PgnNodeData>[];
   selected: PositionPath;
 };
 ```
 
-`games` holds the data model. `selected` identifies which game and position the UI should show. A `PositionPath` is an array of child indices: the first number is the game index, and each following number selects a child in the move tree.
+`games` is the data being edited. `selected` is a path to the current game position. A `PositionPath` begins with a game index; each remaining number selects a child in that game's move tree:
 
 - `[0]` selects the starting position of the first game.
-- `[0, 0]` selects the position after the first child move in that game.
-- `[0, 1]` selects the position after the first variation at that point.
+- `[0, 0]` selects the position after the main-line first move.
+- `[0, 1]` selects the position after the first variation at the game's start.
 
-`lookup(games, path)` resolves a path to its game, move-tree node, and chess position. It starts from the game's PGN starting position and replays the moves along the path. Paths passed to state-aware components and actions should therefore refer to real games and nodes.
+The path points to the position *after* the moves it contains. `lookup(games, path)` resolves it to `{ game, node, position }`: it starts at the game's PGN starting position and replays each selected move. This helper is how consumers translate a compact selection into the chess data they need.
 
-## 3. `ChessContext` provides shared state
+## `ChessContext`: React access to state and dispatch
 
-`ChessContext` owns the state and makes it available to descendant components. It parses optional PGN when the provider is first mounted; if no games are parsed, it creates an empty game. The initial selection is `[0]`.
+`ChessContext` owns a `useReducer` instance and provides its state and dispatch function to descendants. `useChessState()` reads the state; `useChessDispatch()` exposes raw reducer dispatch. These hooks must be called below the provider.
+
+The optional `pgn` prop initializes the game list when the provider mounts. If it is omitted or yields no games, the provider creates one empty game. The initial selection is `[0]`. `pgn` is not a controlled prop: changing it later does not replace mounted state. Remount the provider to initialize from different PGN.
 
 ```tsx
 import { Analysis, ChessContext } from "chessboard";
@@ -58,13 +58,13 @@ export function ChessApp() {
 }
 ```
 
-The `pgn` prop is an initialization value, not a controlled value. Changing it after mount does not replace the current games. Remount the provider to initialize from different PGN. Hooks and state-aware components must be descendants of the same provider.
+`Analysis` in this example is just a consumer of the provider; it does not own or create the shared state.
 
-## 4. Hooks read state and request changes
+## Actions: describe the requested change
 
-`useChessState()` lets a component read `games` and `selected`. `useChessActions()` provides named methods for common changes, such as selecting a position, adding a move, editing a node, managing variations, or updating headers.
+`useChessActions()` is a convenience layer over raw dispatch. Its methods turn common operations into reducer actions: select a path, add a move or game, update node data, change headers, delete or trim a line, and reorder variations.
 
-For example, a control can return to the selected game's starting position:
+For example, selecting the start of the current game changes only the selection:
 
 ```tsx
 import { useChessActions, useChessState } from "chessboard";
@@ -77,46 +77,34 @@ function StartButton() {
 }
 ```
 
-Components request changes rather than editing PGN nodes directly. The named actions dispatch to `chessReducer`; `useChessDispatch()` is available when you need to dispatch a raw action instead. See [State and actions](api.md#state-and-actions) for the full list.
+Actions return `void`; the new state is observed through `useChessState()` on render. Components should request changes through actions rather than editing game nodes directly. Use raw `useChessDispatch()` when you need an action that the convenience methods do not provide. See [State and actions](api.md#state-and-actions) for the action types and full method list.
 
-## 5. The reducer applies changes to the game data
+## Reducer: apply actions to the model
 
-`chessReducer` is the state transition point. It handles selection, adding games or moves, updating node data, editing headers, deleting games or variations, trimming lines, and reordering variations.
+`chessReducer(state, action)` is the transition point for changes. It routes the action to the relevant operation and returns the next `ChessState`. The reducer handles selection, adding games and moves, updating node data, editing headers, deleting games or variations, trimming lines, and reordering variations.
 
-For a move, the reducer resolves the selected position, checks that the move is legal, and adds or reuses the corresponding child node. It then updates `selected` to point to that node. Other context consumers rerender from the updated state.
+For example, adding a move follows this path:
 
-## 6. The board and move tree are views of the same selection
+1. Resolve `state.selected` to the current game and chess position.
+2. Check that the requested move is legal in that position.
+3. Convert the move to SAN and add or reuse a matching child in the move tree.
+4. Return a state whose selection points to the resulting node.
 
-`Chessboard` uses `lookup()` to get the selected position, converts it to FEN, and passes it to `Chessground`. A move made on the board is sent through `useChessActions().addMove()`, so it follows the same reducer path as other state changes.
+The board does not maintain a separate authoritative position. It displays the position derived from the state, so after the reducer returns the new state, every consumer of the context can render consistently.
 
-`Chessground` is the lower-level board wrapper. It receives FEN, configuration, shapes, and callbacks as props; it can be used without `ChessContext` if you connect it to your own state.
+Reducer operations generally return new state and replace updated game/tree structures rather than having UI components mutate PGN nodes. Invalid paths are not uniformly handled: some operations no-op, while others can throw when resolving a game or position. Callers should use valid paths; see the [path helper details](api.md#reducer-and-path-helpers).
 
-The board's drawn arrows and square markers are stored in PGN comment directives on the selected game or move. `MoveTree` and its `MoveTreeNode` and `Move` components render the selected game's main line and variations. Selecting a move updates the same `selected` path that drives the board.
+## UI components: one set of consumers
 
-## 7. Compose the ready-made interface or build your own
+The supplied React components demonstrate one way to build an interface over this state model:
 
-`Analysis` is a composition of reusable pieces:
+- `Chessboard` resolves the selected position, passes its FEN to `Chessground`, and sends board moves back through `addMove()`.
+- `MoveTree` renders the game's main line and variations; selecting a move dispatches a selection action.
+- Editors dispatch actions to update comments, NAGs, headers, games, or variations.
+- `Analysis` composes those pieces into a ready-made interface.
 
-- `Chessboard`, `SideToMove`, and `MoveTree` present the position and game line.
-- `ArrowNavigation` adds keyboard navigation around its children.
-- `GameSelector`, `CommentEditor`, `NAGEditor`, `VariationEditor`, `HeaderEditor`, and `ImportExport` provide editing tools.
-- `EditorRow` and `Tray` arrange editor panels and layout.
+These components are optional. You can use the context and reducer with your own UI, or use individual state-aware components beneath `ChessContext`. `Chessground` is a lower-level board wrapper that accepts FEN and callbacks directly and does not depend on the context.
 
-Use only the pieces you need for a smaller custom interface:
+The board's arrows and square markers are stored in PGN comment directives on the selected game or move. The import/export editor serializes the current games to PGN and appends valid imported games to the state. Components import CSS alongside their source; the TypeScript build does not copy CSS to `dist`, so your app's bundler must support those imports and include the styles.
 
-```tsx
-import { ChessContext, Chessboard, MoveTree } from "chessboard";
-
-function CompactChessUI() {
-  return (
-    <ChessContext>
-      <Chessboard />
-      <MoveTree />
-    </ChessContext>
-  );
-}
-```
-
-The import/export editor serializes the current games to PGN and appends valid imported games to the state. The TypeScript build does not copy CSS to `dist`; ensure your app's bundler supports the CSS imports used by the components and includes the required styles.
-
-For component props, reducer action types, and every public export, continue to the [API Reference](api.md).
+For component props, all public exports, and detailed action signatures, continue to the [API Reference](api.md).
