@@ -42,9 +42,8 @@ See the [Developer Guide](docs/guide.md) for the state model, reducer and contex
 
 ```sh
 npm run build
-npm test
 ```
 
-The build emits JavaScript and type declarations to `dist/`. The test script runs the build and Node's test runner over `test/*.test.mjs` (add tests at that path to use it).
+The build emits JavaScript and type declarations to `dist/`.
 
 Components import CSS alongside their source files, and `Analysis` imports its own layout stylesheet. The TypeScript build does not copy CSS, so make sure your app or package pipeline includes the required styles and supports CSS imports.
