@@ -1,5 +1,5 @@
 {
-  "name": "chessboard",
+  "name": "@williamdann/chessboard",
   "version": "1.0.0",
   "description": "Chessboard componoent using Chessground",
   "license": "ISC",
