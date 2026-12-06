@@ -11,20 +11,6 @@ Reusable React components for interactive chess UIs. The project combines [`ches
 - Reusable board, move-tree, navigation, and editor components.
 - A ready-made analysis interface.
 
-## Install
-
-React 19 is a peer dependency. In a React 19 project, install the package with:
-
-```sh
-npm install chessboard
-```
-
-If you are starting a new React app, install React and React DOM as well:
-
-```sh
-npm install chessboard react@^19 react-dom@^19
-```
-
 ## Quick start
 
 Wrap the provided UI in `ChessContext`. Optionally pass PGN to seed the initial game state:
