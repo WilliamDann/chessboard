@@ -2,7 +2,7 @@
 
 Reusable React components for interactive chess UIs. The project combines [`chessground`](https://github.com/lichess-org/chessground) for the board with [`chessops`](https://github.com/niklasf/chessops) for positions and PGN game data.
 
-![Analysis component demo](docs/analysis-demo.png)
+![Analysis component demo](https://raw.githubusercontent.com/WilliamDann/chessboard/master/docs/analysis-demo.png)
 
 Try it here: https://williamdann.github.io/analysis
 
@@ -39,7 +39,7 @@ export function ChessApp() {
 
 ## Documentation
 
-See the [Developer Guide](docs/guide.md) for the state model, reducer and context flow, and examples for building a custom chess UI. The separate [API Reference](docs/api.md) documents context hooks, reducer actions, path helpers, and component props.
+See the [Developer Guide](https://github.com/WilliamDann/chessboard/blob/master/docs/guide.md) for the state model, reducer and context flow, and examples for building a custom chess UI. The separate [API Reference](https://github.com/WilliamDann/chessboard/blob/master/docs/api.md) documents context hooks, reducer actions, path helpers, and component props.
 
 ## Development
 
