@@ -4,6 +4,8 @@ Reusable React components for interactive chess UIs. The project combines [`ches
 
 ![Analysis component demo](docs/analysis-demo.png)
 
+Try it here: https://williamdann.github.io/analysis
+
 ## Features
 
 - Interactive chessboard connected to a shared game state.
