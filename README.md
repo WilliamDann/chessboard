@@ -15,10 +15,16 @@ Try it here: https://williamdann.github.io/analysis
 
 ## Quick start
 
+Install the package in a React 19 app:
+
+```sh
+npm install @williamdann/chessboard
+```
+
 Wrap the provided UI in `ChessContext`. Optionally pass PGN to seed the initial game state:
 
 ```tsx
-import { Analysis, ChessContext } from "chessboard";
+import { Analysis, ChessContext } from "@williamdann/chessboard";
 
 export function ChessApp() {
   return (

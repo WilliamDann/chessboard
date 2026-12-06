@@ -1,6 +1,6 @@
 # API Reference
 
-Public exports are available from the package root, `"chessboard"`. Chess types such as `Move`, `Position`, `Game`, and `PgnNodeData` come from `chessops`.
+Public exports are available from the package root, `"@williamdann/chessboard"`. Chess types such as `Move`, `Position`, `Game`, and `PgnNodeData` come from `chessops`.
 
 ## Context and hooks
 

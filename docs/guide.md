@@ -24,7 +24,7 @@ The central state shape is:
 
 ```ts
 import type { Game, PgnNodeData } from "chessops/pgn";
-import type { PositionPath } from "chessboard";
+import type { PositionPath } from "@williamdann/chessboard";
 
 type ChessState = {
   games: Game<PgnNodeData>[];
@@ -47,7 +47,7 @@ The path points to the position *after* the moves it contains. `lookup(games, pa
 The optional `pgn` prop initializes the game list when the provider mounts. If it is omitted or yields no games, the provider creates one empty game. The initial selection is `[0]`. `pgn` is not a controlled prop: changing it later does not replace mounted state. Remount the provider to initialize from different PGN.
 
 ```tsx
-import { Analysis, ChessContext } from "chessboard";
+import { Analysis, ChessContext } from "@williamdann/chessboard";
 
 export function ChessApp() {
   return (
@@ -67,7 +67,7 @@ export function ChessApp() {
 For example, selecting the start of the current game changes only the selection:
 
 ```tsx
-import { useChessActions, useChessState } from "chessboard";
+import { useChessActions, useChessState } from "@williamdann/chessboard";
 
 function StartButton() {
   const { selected } = useChessState();
