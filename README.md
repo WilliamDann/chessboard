@@ -21,7 +21,7 @@ Install the package in a React 19 app:
 npm install @williamdann/chessboard
 ```
 
-Wrap the provided UI in `ChessContext`. Optionally pass PGN to seed the initial game state:
+Wrap the provided UI in `ChessContext`. Optionally pass PGN to initialize the initial game state:
 
 ```tsx
 import { Analysis, ChessContext } from "@williamdann/chessboard";
