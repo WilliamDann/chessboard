@@ -1,0 +1,79 @@
+{
+  "name": "@williamdann/chessboard",
+  "version": "0.1.0",
+  "description": "React chessboard, PGN move tree, and annotation components built on chessops, chessground, and ProseMirror.",
+  "keywords": [
+    "chess",
+    "react",
+    "chessboard",
+    "pgn",
+    "chessground",
+    "chessops"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/chessboard.js",
+  "module": "./dist/chessboard.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/chessboard.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test:unit -- --run && npm run build",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test": "vitest",
+    "test:unit": "vitest --project unit",
+    "test:storybook": "vitest --project storybook"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "@lichess-org/chessground": "^10.5.0",
+    "chessops": "^0.15.2",
+    "prosemirror-example-setup": "^1.2.4",
+    "prosemirror-gapcursor": "^1.3.2",
+    "prosemirror-markdown": "^1.14.2",
+    "prosemirror-menu": "^1.2.4",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.4"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.3",
+    "@storybook/addon-docs": "^11.0.3",
+    "@storybook/addon-vitest": "^11.0.3",
+    "@storybook/react-vite": "^11.0.3",
+    "@types/node": "^22",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitest/browser-playwright": "latest",
+    "@vitest/coverage-v8": "latest",
+    "playwright": "latest",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "storybook": "^11.0.3",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "latest"
+  }
+}

@@ -1,0 +1,125 @@
+@import "./font.css";
+
+.move {
+  display: inline-block;
+  vertical-align: baseline;
+  appearance: none;
+  padding: 0.05em 0.2em;
+  margin-inline: 0.06em;
+  font: inherit;
+  font-family: var(--chess-font-family);
+  font-size: var(--chess-move-font-size);
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+  line-height: 1.45;
+
+  cursor: pointer;
+  border: none;
+  border-radius: 0.2em;
+
+  background-color: transparent;
+  color: CanvasText;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.move-number {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.move.selected,
+.move.selected:hover {
+  background-color: Highlight;
+  color: HighlightText;
+}
+
+.move.selected:active {
+  background-color: Highlight;
+  color: HighlightText;
+}
+
+.move:hover {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.move:active {
+  background-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.move:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: 1px;
+}
+
+.move-comment-cursor {
+  position: relative;
+  display: inline-block;
+  vertical-align: -0.15em;
+  appearance: none;
+  width: 0.45em;
+  height: 1.15em;
+  padding: 0;
+  margin-inline: -0.2em -0.05em;
+  border: none;
+  background: transparent;
+  color: CanvasText;
+  cursor: text;
+  z-index: 1;
+}
+
+.move-comment-cursor::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.08em;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background-color: currentColor;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.move-comment-cursor:hover::after,
+.move-comment-cursor:focus-visible::after {
+  opacity: 1;
+  animation: move-comment-cursor-blink 1s steps(1, end) infinite;
+}
+
+.move-comment-cursor:focus-visible {
+  outline: none;
+}
+
+@keyframes move-comment-cursor-blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  50.01%, 100% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .move-comment-cursor:hover::after,
+  .move-comment-cursor:focus-visible::after {
+    animation: none;
+  }
+}
+
+.nag {
+  font-family: var(--chess-font-family);
+  font-weight: inherit;
+  margin-inline-start: 0.04em;
+}
+
+.nag.good {
+  color: green; 
+}
+.nag.bad {
+  color: red;
+}
+.nag.interesting {
+  color: teal;
+}
+.nag.dubious {
+  color: orange;
+}
