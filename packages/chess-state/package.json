@@ -1,6 +1,6 @@
 {
   "name": "@williamdann/chess-state",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Headless chess game state, PGN path addressing, reducer actions, and NAGs built on chessops.",
   "author": "William Dann",
   "license": "GPL-3.0-or-later",

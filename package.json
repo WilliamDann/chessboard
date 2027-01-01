@@ -1,6 +1,6 @@
 {
   "name": "@williamdann/chessboard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React chessboard, PGN move tree, and annotation components built on chessops, chessground, and ProseMirror.",
   "author": "William Dann",
   "homepage": "https://williamdann.github.io/analysis",
@@ -55,10 +55,10 @@
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.5.0",
-    "@williamdann/chess-board": "^0.1.0",
-    "@williamdann/chess-comments": "^0.1.0",
-    "@williamdann/chess-state": "^0.1.0",
-    "@williamdann/chess-ui": "^0.1.0",
+    "@williamdann/chess-board": "^0.2.0",
+    "@williamdann/chess-comments": "^0.2.0",
+    "@williamdann/chess-state": "^0.2.0",
+    "@williamdann/chess-ui": "^0.2.0",
     "chessops": "^0.15.2",
     "prosemirror-example-setup": "^1.2.4",
     "prosemirror-gapcursor": "^1.3.2",
