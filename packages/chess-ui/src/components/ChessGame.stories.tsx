@@ -15,7 +15,7 @@ const meta = {
   component: ChessGame,
   render: ({ pgn }) => (
     <CommentComponentsProvider components={{ Comment, CommentInput }}>
-      <ChessContext pgn={pgn}>
+      <ChessContext key={pgn ?? ''} pgn={pgn}>
         <ChessGame />
       </ChessContext>
     </CommentComponentsProvider>
@@ -86,6 +86,17 @@ export const MultipleGames: Story = {
     docs: {
       description: {
         story: 'When the PGN contains multiple games, switching the active game in the move tree updates both the tree and the chessboard.',
+      },
+    },
+  },
+}
+
+export const BlankEditor: Story = {
+  args: { pgn: '' },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Starts with an empty game at the starting position so you can enter moves on the board, branch variations, and add annotations.',
       },
     },
   },
