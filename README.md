@@ -4,6 +4,8 @@
 
 Library for using [`chessops`](https://github.com/niklasf/chessops) and [`chessground`](https://github.com/lichess-org/chessground) in React.
 
+See a live example at [https://williamdann.github.io/analysis](https://williamdann.github.io/analysis).
+
 ## Installation 
 
 You can install this library via NPM.
@@ -28,6 +30,55 @@ State is stored in [`ChessContext`](./src/Context.tsx) as a [`ChessState`](./src
 - `cursor.slice(1)` selects a move node by child index from the game's root (e.g. `[0, 0, 1]` selects the first variation after `1. e4`, since `0` is the mainline).
 
 When [`chessReducer`](./src/reducer/Reducer.ts) mutates the move tree, [`copyGamePath`](./src/reducer/copyGamePath.ts) copies only the nodes along the active path so React sees new object references for changed branches while memoized move components skip unchanged siblings.
+
+## Usage
+Below are a few examples of using this library.
+
+### Basic ChessGame
+Simply import `ChessContext`, and include any UI components you wish to use inside it:
+
+```tsx
+import { ChessContext, ChessGame } from '@williamdann/chessboard'
+import '@williamdann/chessboard/style.css'
+
+export function App() {
+  return (
+    <ChessContext>
+      <ChessGame />
+    </ChessContext>
+  )
+}
+```
+
+![ChessGame example](./assets/example.png)
+
+The library ships with a [Chessboard](./src/components/Chessboard.tsx) and [MoveTree](./src/components/MoveTree.tsx) that are packaged in the [ChessGame](./src/components/ChessGame.tsx) component.
+
+An example project can be seen [here](./examples/basic/).
+
+### Building a Component
+You can use the `useSelected` hook, for example, to get the currently selected position:
+
+```tsx
+import { ChessContext, ChessGame, useSelected } from '@williamdann/chessboard'
+import '@williamdann/chessboard/style.css'
+
+function SideToMove() {
+  const { position } = useSelected()
+  return <p>Side to move: {position.turn}</p>
+}
+
+export function App() {
+  return (
+    <ChessContext>
+      <SideToMove />
+      <ChessGame />
+    </ChessContext>
+  )
+}
+```
+
+An example project of this can be seen [here](./examples/side-to-move/).
 
 ## API Reference
 #### Context & State
@@ -96,52 +147,3 @@ For example, given two games in a PGN, a `ChessPath` resolves as follows:
 #### Configs, Annotations & Markdown
 - **`DefaultConfig`** / **`AnalysisConfig`** — Default `@lichess-org/chessground` configurations (`src/Configs.ts`).
 - **`NAGs`** / **`NAGInfo`** — Lookup table of standard NAG numbers to `{ description, symbol, className? }` (`src/NAG.ts`).
-
-## Usage
-Below are a few examples of using this library.
-
-### Basic ChessGame
-Simply import `ChessContext`, and include any UI components you wish to use inside it:
-
-```tsx
-import { ChessContext, ChessGame } from '@williamdann/chessboard'
-import '@williamdann/chessboard/style.css'
-
-export function App() {
-  return (
-    <ChessContext>
-      <ChessGame />
-    </ChessContext>
-  )
-}
-```
-
-![ChessGame example](./assets/example.png)
-
-The library ships with a [Chessboard](./src/components/Chessboard.tsx) and [MoveTree](./src/components/MoveTree.tsx) that are packaged in the [ChessGame](./src/components/ChessGame.tsx) component.
-
-An example project can be seen [here](./examples/basic/).
-
-### Building a Component
-You can use the `useSelected` hook, for example, to get the currently selected position:
-
-```tsx
-import { ChessContext, ChessGame, useSelected } from '@williamdann/chessboard'
-import '@williamdann/chessboard/style.css'
-
-function SideToMove() {
-  const { position } = useSelected()
-  return <p>Side to move: {position.turn}</p>
-}
-
-export function App() {
-  return (
-    <ChessContext>
-      <SideToMove />
-      <ChessGame />
-    </ChessContext>
-  )
-}
-```
-
-An example project of this can be seen [here](./examples/side-to-move/).
