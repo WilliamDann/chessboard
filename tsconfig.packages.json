@@ -1,0 +1,9 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/chess-state" },
+    { "path": "./packages/chess-board" },
+    { "path": "./packages/chess-ui" },
+    { "path": "./packages/chess-comments" }
+  ]
+}

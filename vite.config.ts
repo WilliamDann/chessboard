@@ -11,6 +11,10 @@ const externalPackages = [
   "react/jsx-runtime",
   "@fontsource-variable/eb-garamond",
   "@lichess-org/chessground",
+  "@williamdann/chess-state",
+  "@williamdann/chess-board",
+  "@williamdann/chess-ui",
+  "@williamdann/chess-comments",
   "chessops",
   "prosemirror-example-setup",
   "prosemirror-gapcursor",
@@ -45,7 +49,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.{test,spec}.{ts,tsx}"],
+          include: ["packages/*/src/**/*.{test,spec}.{ts,tsx}"],
         },
       },
       {
