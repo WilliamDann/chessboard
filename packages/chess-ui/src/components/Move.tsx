@@ -1,11 +1,11 @@
 import type { ChildNode, PgnNodeData } from 'chessops/pgn'
 import type { ChessPath } from '@williamdann/chess-state';
 
-import { memo, useState } from 'react'
+import { memo } from 'react'
 import { samePath } from '@williamdann/chess-state';
 import { useChessDispatch } from '../hooks/useChessDispatch';
-import { useCommentComponents } from '../CommentSlot';
 
+import { MemoComments } from './Comments';
 import { NAG } from './NAG';
 
 import './move.css'
@@ -28,35 +28,7 @@ export function sameProps(a: MoveProps, b: MoveProps) {
 
 function Move({ node, path, moveNumber, turn, showMoveNumber }: MoveProps) {
   const dispatch = useChessDispatch();
-  const { Comment, CommentInput } = useCommentComponents();
-  const [addingComment, setAddingComment] = useState(false);
   const moveLabel = turn === 'white' ? `${moveNumber}.` : `${moveNumber}...`;
-
-  const saveComment = (idx: number, nextText: string) => {
-    const comments = [...(node.data.comments ?? [])]
-    if (nextText) {
-      comments[idx] = nextText
-    } else {
-      comments.splice(idx, 1)
-    }
-
-    dispatch({
-      action: 'update',
-      path,
-      data: { comments: comments.length ? comments : undefined },
-    })
-  }
-
-  const addComment = (nextText: string) => {
-    setAddingComment(false)
-    if (!nextText) return
-
-    dispatch({
-      action: 'update',
-      path,
-      data: { comments: [nextText, ...(node.data.comments ?? [])] },
-    })
-  }
 
   return (
     <>
@@ -64,25 +36,11 @@ function Move({ node, path, moveNumber, turn, showMoveNumber }: MoveProps) {
         {showMoveNumber && <span className='move-number'>{moveLabel}</span>} {node.data.san}
         {node.data.nags?.map(nag => <NAG key={nag} symbol={nag} />)}
       </button>
-      {!addingComment && (
-        <button
-          type='button'
-          className='move-comment-cursor'
-          aria-label={`Add comment after ${node.data.san}`}
-          title='Add comment'
-          onClick={() => setAddingComment(true)}
-        />
-      )}
-      {addingComment && (
-        <CommentInput
-          text=''
-          onSave={addComment}
-          onCancel={() => setAddingComment(false)}
-        />
-      )}
-      {node.data.comments?.map((text, idx) => (
-        <Comment key={`${idx}`} text={text} onSave={(nextText) => saveComment(idx, nextText)} />
-      ))}
+      <MemoComments
+        path={path}
+        comments={node.data.comments}
+        addLabel={`Add comment after ${node.data.san}`}
+      />
     </>
   )
 }

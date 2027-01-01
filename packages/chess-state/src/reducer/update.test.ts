@@ -17,10 +17,22 @@ test('updates data on the selected move without mutating the input', () => {
   expect(next.cursor).toEqual([0, 0])
 })
 
-test('returns the original state when no move is selected', () => {
+test('updates game comments when no move is selected', () => {
+  const state = makeTestState([0])
+  const next = update(state, { action: 'update', data: { comments: ['Opening note'] } })
+
+  expect(next.pgn[0]?.comments).toEqual(['Opening note'])
+  expect(state.pgn[0]?.comments).toBeUndefined()
+  expect(next.cursor).toEqual([0])
+
+  const cleared = update(next, { action: 'update', data: { comments: undefined } })
+  expect(cleared.pgn[0]?.comments).toBeUndefined()
+})
+
+test('returns the original state when updating non-comment fields with no move selected', () => {
   const state = makeTestState([0])
 
-  expect(update(state, { action: 'update', data: { comments: ['A note'] } })).toBe(state)
+  expect(update(state, { action: 'update', data: { nags: [1] } })).toBe(state)
 })
 
 test('updates data at an explicit path without changing the cursor', () => {

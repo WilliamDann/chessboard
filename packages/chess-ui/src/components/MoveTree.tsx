@@ -4,6 +4,7 @@ import { startingPosition } from "chessops/pgn";
 
 import useSelected from "../hooks/useSelected";
 
+import { MemoComments } from "./Comments";
 import { MemoMoveTreeLine } from "./Line";
 import { useChessDispatch } from "../hooks/useChessDispatch";
 import { useChessState } from "../hooks/useChessState";
@@ -58,6 +59,12 @@ export default function MoveTree() {
           </select>
         </div>
       )}
+      <MemoComments
+        key={cursor[0]}
+        path={[cursor[0]!]}
+        comments={game.comments}
+        addLabel='Add comment at start of game'
+      />
       {mainline && <MemoMoveTreeLine
         path={[cursor[0], 0]}
         node={mainline}

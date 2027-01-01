@@ -176,3 +176,47 @@ export const MultipleGames: Story = {
       .toHaveTextContent('c4')
   },
 }
+
+export const GameComment: Story = {
+  args: {
+    pgn: `[Event "Annotated Start"]
+[Result "*"]
+
+{Opening introduction.} 1. e4 e5 *`,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Comments at the start of a game render before the first move and can be added or edited there.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const comment = canvasElement.querySelector('.comment')
+    const firstMove = canvasElement.querySelector('.move')
+    if (!comment || !firstMove)
+      throw new Error('Expected opening comment and first move to render')
+
+    await expect(comment).toHaveTextContent('Opening introduction.')
+    expect(comment.compareDocumentPosition(firstMove) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    const addStartCursor = canvasElement.querySelector('button[aria-label="Add comment at start of game"]')
+    if (!addStartCursor)
+      throw new Error('Expected the start-of-game comment cursor')
+
+    fireEvent.click(addStartCursor)
+    const textarea = canvasElement.querySelector<HTMLTextAreaElement>('.comment-editor textarea')
+    if (!textarea)
+      throw new Error('Expected the comment editor textarea')
+
+    fireEvent.change(textarea, { target: { value: 'Preface' } })
+    const save = Array.from(canvasElement.querySelectorAll('button')).find(btn => btn.textContent === 'Save')
+    if (!save)
+      throw new Error('Expected Save button')
+    fireEvent.click(save)
+
+    const comments = Array.from(canvasElement.querySelectorAll('.comment'))
+    await expect(comments[0]).toHaveTextContent('Preface')
+    await expect(comments[1]).toHaveTextContent('Opening introduction.')
+  },
+}

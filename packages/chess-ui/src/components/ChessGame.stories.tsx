@@ -1,5 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, fireEvent } from 'storybook/test'
+import { Comment, CommentInput } from '@williamdann/chess-comments'
+import '@williamdann/chess-comments/style.css'
 
+import { CommentComponentsProvider } from '../CommentSlot'
 import { ChessContext } from '../Context'
 import { samplePgn } from './samplePgn'
 import ChessGame from './ChessGame'
@@ -10,9 +14,11 @@ const meta = {
   title: 'Chess/Chess Game',
   component: ChessGame,
   render: ({ pgn }) => (
-    <ChessContext pgn={pgn}>
-      <ChessGame />
-    </ChessContext>
+    <CommentComponentsProvider components={{ Comment, CommentInput }}>
+      <ChessContext pgn={pgn}>
+        <ChessGame />
+      </ChessContext>
+    </CommentComponentsProvider>
   ),
   tags: ['autodocs'],
   args: { pgn: samplePgn },
@@ -54,7 +60,25 @@ const multiGamePgn = `[Event "Game One"]
 
 1. d4 d5 2. c4 *`
 
-export const OregonOpen2026: Story = {}
+export const OregonOpen2026: Story = {
+  play: async ({ canvasElement }) => {
+    const cursor = canvasElement.querySelector('button[aria-label="Add comment at start of game"]')
+    if (!cursor)
+      throw new Error('Expected the start-of-game comment cursor')
+
+    fireEvent.click(cursor)
+
+    const editor = canvasElement.querySelector('.comment-editor .ProseMirror')
+    if (!editor)
+      throw new Error('Expected ProseMirror comment editor to open')
+    await expect(editor).toBeVisible()
+
+    const cancel = Array.from(canvasElement.querySelectorAll('.comment-editor button')).find(btn => btn.textContent === 'Cancel')
+    if (!cancel)
+      throw new Error('Expected Cancel button')
+    fireEvent.click(cancel)
+  },
+}
 
 export const MultipleGames: Story = {
   args: { pgn: multiGamePgn },
