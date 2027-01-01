@@ -1,0 +1,46 @@
+{
+  "name": "@williamdann/chess-ui",
+  "version": "0.1.0",
+  "description": "React chess context, hooks, move tree, and prebuilt chess UI components.",
+  "author": "William Dann",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./font.css": "./dist/font.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && vite build --config vite.font.config.ts && tsc -b --force"
+  },
+  "dependencies": {
+    "@williamdann/chess-board": "^0.1.0",
+    "@williamdann/chess-state": "^0.1.0",
+    "chessops": "^0.15.2"
+  },
+  "peerDependencies": {
+    "@fontsource-variable/eb-garamond": "^5.3.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@fontsource-variable/eb-garamond": {
+      "optional": true
+    }
+  }
+}

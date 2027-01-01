@@ -1,48 +1,85 @@
-export { default as ChessGame } from "./components/ChessGame";
-export { default as Chessboard } from "./components/Chessboard";
-export { default as Chessground } from "./components/Chessground";
-export { default as MoveTree } from "./components/MoveTree";
-export { MemoMove as Move, sameProps as sameMoveProps } from "./components/Move";
-export type { MoveProps } from "./components/Move";
-export { MemoMoveTreeLine as Line } from "./components/Line";
-export { NAG } from "./components/NAG";
-export { default as Comment } from "./components/Comment";
-export { default as CommentView } from "./components/CommentView";
-export { default as CommentInput } from "./components/CommentInput";
+import { createElement } from 'react'
+import {
+  ChessContext as BaseChessContext,
+  type ChessContextProps,
+} from '@williamdann/chess-ui'
+import { ChessCommentsProvider } from '@williamdann/chess-comments'
+
+import '@williamdann/chess-ui/style.css'
+import '@williamdann/chess-ui/font.css'
+import '@williamdann/chess-comments/style.css'
 
 export {
-  ChessContext,
+  ChessGame,
+  Chessboard,
+  MoveTree,
+  Move,
+  sameMoveProps,
+  Line,
+  NAG,
   ChessStateContext,
   ChessDispatchContext,
-} from "./Context";
-export type { ChessContextProps } from "./Context";
+  CommentComponentsContext,
+  CommentComponentsProvider,
+  useCommentComponents,
+  useChessState,
+  useChessDispatch,
+  useChessActions,
+  useSelected,
+} from '@williamdann/chess-ui'
+export type {
+  MoveProps,
+  ChessContextProps,
+  CommentProps,
+  CommentInputProps,
+  CommentComponents,
+  CommentComponentsProviderProps,
+} from '@williamdann/chess-ui'
 
-export { useChessState } from "./hooks/useChessState";
-export { useChessDispatch } from "./hooks/useChessDispatch";
-export { useChessActions } from "./hooks/useChessActions";
-export { default as useSelected } from "./hooks/useSelected";
-
-export { createChessState } from "./State";
-export type { ChessState } from "./State";
+export function ChessContext({ children, ...props }: ChessContextProps) {
+  return createElement(
+    ChessCommentsProvider,
+    {
+      children: createElement(BaseChessContext, { ...props, children }),
+    },
+  )
+}
 
 export {
+  Chessground,
+  DefaultConfig,
+  AnalysisConfig,
+} from '@williamdann/chess-board'
+export type { ChessgroundProps } from '@williamdann/chess-board'
+
+export {
+  createChessState,
   getSelectedGame,
   getSelectedPosition,
   getSelected,
   getPath,
   samePath,
-} from "./Path";
-export type { ChessPath, Selected } from "./Path";
+  chessReducer,
+  copyGamePath,
+  NAGs,
+} from '@williamdann/chess-state'
+export type {
+  ChessState,
+  ChessPath,
+  Selected,
+  ChessAction,
+  ChessActionOf,
+  NAGInfo,
+} from '@williamdann/chess-state'
 
-export { chessReducer } from "./reducer/Reducer";
-export type { ChessAction, ChessActionOf } from "./reducer/Reducer";
-
-export { DefaultConfig, AnalysisConfig } from "./Configs";
-export { NAGs } from "./NAG";
-export type { NAG as NAGInfo } from "./NAG";
 export {
+  Comment,
+  CommentView,
+  CommentInput,
+  ChessCommentsProvider,
   commentSchema,
   parseComment,
   serializeComment,
   renderCommentDOM,
-} from "./Markdown";
+} from '@williamdann/chess-comments'
+export type { ChessCommentsProviderProps } from '@williamdann/chess-comments'
