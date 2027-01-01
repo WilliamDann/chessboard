@@ -31,6 +31,8 @@ State is stored in [`ChessContext`](./src/Context.tsx) as a [`ChessState`](./src
 
 When [`chessReducer`](./src/reducer/Reducer.ts) mutates the move tree, [`copyGamePath`](./src/reducer/copyGamePath.ts) copies only the nodes along the active path so React sees new object references for changed branches while memoized move components skip unchanged siblings.
 
+![React Profiler showing memoized MoveTreeLine components skipping re-renders](./assets/move-tree-memoization.jpeg)
+
 ## Usage
 Below are a few examples of using this library.
 
