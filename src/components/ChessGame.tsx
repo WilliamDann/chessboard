@@ -1,18 +1,14 @@
-import { ChessContext } from "../Context";
 import Chessboard from "./Chessboard";
 import MoveTree from "./MoveTree";
 
+import "./font.css";
 import "./ChessGame.css";
 
-type ChessGameProps = {
-  pgn?: string;
-};
-
-/** Displays a chessboard and its synchronized move tree for a PGN game. */
-export default function ChessGame({ pgn }: ChessGameProps) {
+/** Displays a chessboard and its synchronized move tree inside a ChessContext. */
+export default function ChessGame() {
   return (
-    <ChessContext pgn={pgn}>
-      <main className="chess-game">
+    <div className="chess-game">
+      <main className="chess-game__layout">
         <section className="chess-game__board" aria-label="Chess board">
           <Chessboard />
         </section>
@@ -20,6 +16,6 @@ export default function ChessGame({ pgn }: ChessGameProps) {
           <MoveTree />
         </aside>
       </main>
-    </ChessContext>
+    </div>
   );
 }

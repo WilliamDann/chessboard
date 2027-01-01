@@ -24,6 +24,25 @@ const blackToMovePgn = `[Event "Black to move"]
 
 1... e5 2. Nf3 *`
 
+const multiGamePgn = `[Event "Game One"]
+[White "Anderssen"]
+[Black "Kieseritzky"]
+[Result "1-0"]
+
+1. e4 e5 2. f4 exf4 *
+
+[Event "Game Two"]
+[White "Morphy"]
+[Black "Duke Karl"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 d6 3. d4 *
+
+[Event "Study Chapter"]
+[Result "*"]
+
+1. d4 d5 2. c4 *`
+
 function MoveTreeExample() {
   const { cursor } = useChessState()
 
@@ -127,5 +146,33 @@ export const BlackToMove: Story = {
   args: { pgn: blackToMovePgn },
   parameters: {
     docs: { description: { story: 'Move numbering follows the PGN FEN when the game starts with Black to move.' } },
+  },
+}
+
+export const MultipleGames: Story = {
+  args: { pgn: multiGamePgn },
+  parameters: {
+    docs: {
+      description: {
+        story: 'When the PGN contains multiple games, a game selector appears at the top of the move tree.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const select = canvasElement.querySelector<HTMLSelectElement>('select[aria-label="Active game"]')
+    if (!select)
+      throw new Error('Expected the active game selector')
+
+    await expect(select.options).toHaveLength(3)
+    await expect(select.options[0].textContent).toBe('1. Anderssen – Kieseritzky')
+    await expect(select.options[1].textContent).toBe('2. Morphy – Duke Karl')
+    await expect(select.options[2].textContent).toBe('3. Study Chapter')
+
+    fireEvent.change(select, { target: { value: '2' } })
+
+    await expect(canvasElement.querySelector('[aria-live="polite"]'))
+      .toHaveTextContent('Selected path: 2')
+    await expect(canvasElement.querySelector('.move-tree'))
+      .toHaveTextContent('c4')
   },
 }

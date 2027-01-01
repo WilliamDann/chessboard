@@ -9,6 +9,7 @@ import { NAG } from './NAG';
 import Comment from './Comment'
 import CommentInput from './CommentInput'
 
+import './font.css'
 import './move.css'
 
 export type MoveProps = {

@@ -9,6 +9,7 @@ import 'prosemirror-gapcursor/style/gapcursor.css'
 import 'prosemirror-menu/style/menu.css'
 import 'prosemirror-example-setup/style/style.css'
 import 'prosemirror-view/style/prosemirror.css'
+import './font.css'
 import './comment.css'
 
 type Props = {

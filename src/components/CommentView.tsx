@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 
 import { renderCommentDOM } from '../Markdown'
 
+import './font.css'
 import './comment.css'
 
 type Props = {

@@ -1,5 +1,6 @@
 import { NAGs } from "../NAG";
 
+import "./font.css";
 import "./move.css";
 
 type Props = {
