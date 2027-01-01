@@ -1,5 +1,7 @@
 # Chessboard
 
+![Chessboard and annotated move tree](./assets/preview.png)
+
 Library for using [`chessops`](https://github.com/niklasf/chessops) and [`chessground`](https://github.com/lichess-org/chessground) in React.
 
 ## Installation 
