@@ -1,4 +1,4 @@
-import { ChessGame } from "@williamdann/chessboard";
+import { ChessContext, ChessGame } from "@williamdann/chessboard";
 
 const pgn = `[Event "Italian Game"]
 [White "Gioachino Greco"]
@@ -15,5 +15,9 @@ const pgn = `[Event "Italian Game"]
 1. d4 d5 2. c4 e6 3. Nc3 Nf6 *`;
 
 export default function App() {
-  return <ChessGame pgn={pgn} />;
+  return (
+    <ChessContext pgn={pgn}>
+      <ChessGame />
+    </ChessContext>
+  );
 }
