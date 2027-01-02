@@ -1,0 +1,39 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as CommentInputStories from './CommentInput.stories';
+import * as CommentStories from './Comment.stories';
+import * as CommentViewStories from './CommentView.stories';
+
+<Meta title="Comments/Overview" />
+
+# Comments
+
+The `@williamdann/chess-comments` package provides a ProseMirror-powered Markdown comment editor and renderer for move tree annotations.
+
+## Interactive Comment
+
+Click the rendered comment below to switch into the ProseMirror editor, format or update Markdown text, and save or cancel:
+
+<Canvas of={CommentStories.Interactive} />
+
+## Component Reference
+
+### `CommentInput`
+
+ProseMirror editor initialized from a Markdown string with `prosemirror-example-setup` formatting controls and Markdown serialization on save.
+
+<Canvas of={CommentInputStories.WithInitialContent} />
+<ArgTypes of={CommentInputStories.Primary} />
+
+### `Comment`
+
+Click-to-edit wrapper switching between `CommentView` and `CommentInput`.
+
+<Canvas of={CommentStories.Primary} />
+<ArgTypes of={CommentStories.Primary} />
+
+### `CommentView`
+
+Read-only Markdown comment renderer that invokes `onEdit` when clicked (ignoring link clicks).
+
+<Canvas of={CommentViewStories.MarkdownBlocks} />
+<ArgTypes of={CommentViewStories.Primary} />

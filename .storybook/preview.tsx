@@ -13,6 +13,8 @@ export default definePreview({
         order: [
           "Move Tree",
           ["Overview", "MoveTree", "Line", "Move"],
+          "Comments",
+          ["Overview", "CommentInput", "Comment", "CommentView"],
           "Annotation",
           ["Glyphs", ["Overview", "NAG", "NAGPicker"]],
         ],
