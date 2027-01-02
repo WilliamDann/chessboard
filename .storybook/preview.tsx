@@ -10,7 +10,12 @@ export default definePreview({
   parameters: {
     options: {
       storySort: {
-        order: ["Annotation", ["Glyphs", ["Overview", "NAG", "NAGPicker"]]],
+        order: [
+          "Move Tree",
+          ["Overview", "MoveTree", "Line", "Move"],
+          "Annotation",
+          ["Glyphs", ["Overview", "NAG", "NAGPicker"]],
+        ],
       },
     },
     controls: {
