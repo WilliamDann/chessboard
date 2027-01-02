@@ -121,3 +121,15 @@
 .nag.dubious {
   color: orange;
 }
+
+.nag-tag {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -0.1em;
+}
+
+.nag-tag-icon {
+  width: 0.85em;
+  height: 0.85em;
+  flex-shrink: 0;
+}

@@ -110,3 +110,7 @@
 .nag-symbol {
   justify-content: center;
 }
+
+.nag-symbol .nag {
+  margin-inline-start: 0;
+}

@@ -25,7 +25,7 @@ const NAG_ROWS: Omit<RowProps, 'onSelect'>[] = Object.entries(NAGs).map(([key, v
   return {
     number: num,
     data: val,
-    component: <NAG symbol={num} />,
+    component: <NAG symbol={num} tooltip={false} />,
   };
 })
 
