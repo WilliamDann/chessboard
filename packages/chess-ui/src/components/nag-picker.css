@@ -5,6 +5,9 @@
   flex-direction: column;
   gap: 0.5rem;
   width: min(100%, 28rem);
+  max-height: 100%;
+  min-height: 0;
+  font-family: var(--chess-font-family, Georgia, serif);
 }
 
 .nag-picker input[type="search"] {
@@ -27,11 +30,23 @@
   box-sizing: border-box;
   display: grid;
   grid-template-columns: calc(3ch + 1rem) calc(2em + 1rem) minmax(0, 1fr);
+  flex: 0 1 auto;
+  min-height: 0;
   width: 100%;
+  max-height: var(--chess-nag-picker-max-height, min(18rem, 45dvh));
   margin: 0;
   padding: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
   list-style: none;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.nag-empty {
+  grid-column: 1 / -1;
+  padding: 0.5rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  text-align: center;
 }
 
 .nag-item {

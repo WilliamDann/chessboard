@@ -65,9 +65,13 @@ export function NAGPicker({ onSelect }: Props) {
         aria-label="Search NAGs"
       />
       <ul className="nag-list">
-        {queried.map((row) => (
-          <NAGRow key={row.number} onSelect={onSelect} {...row} />
-        ))}
+        {queried.length > 0 ? (
+          queried.map((row) => (
+            <NAGRow key={row.number} onSelect={onSelect} {...row} />
+          ))
+        ) : (
+          <li className="nag-empty">No matching NAGs</li>
+        )}
       </ul>
     </div>
   );

@@ -3,7 +3,16 @@ import preview from '../../../../.storybook/preview';
 import { NAG } from './NAG'
 
 const meta = preview.meta({
-  component: NAG
+  component: NAG,
+  title: "Annotation/Glyphs/NAG",
+  tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component: "Displays a single numberic annotation glyphs (NAG)."
+      }
+    }
+  }
 });
 
 
