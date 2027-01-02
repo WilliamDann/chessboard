@@ -1,0 +1,100 @@
+.chess-tooltip-anchor {
+  display: inline-block;
+  padding-inline: var(--chess-tooltip-anchor-padding-inline, 0.1em);
+  border-radius: var(--chess-tooltip-anchor-radius, 0.2em);
+  background-color: var(
+    --chess-tooltip-anchor-bg,
+    color-mix(in srgb, #3b82f6 6%, transparent)
+  );
+  transition: background-color 120ms ease;
+  -webkit-touch-callout: none;
+}
+
+.chess-tooltip-anchor:hover,
+.chess-tooltip-anchor[data-pinned="true"] {
+  background-color: var(
+    --chess-tooltip-anchor-hover-bg,
+    color-mix(in srgb, #3b82f6 12%, transparent)
+  );
+}
+
+.chess-tooltip {
+  position: fixed;
+  z-index: var(--chess-tooltip-z-index, 50);
+  pointer-events: none;
+  box-sizing: border-box;
+
+  width: max-content;
+  max-width: min(var(--chess-tooltip-max-width, 18rem), calc(100vw - 16px));
+  padding: var(--chess-tooltip-padding, 0.3em 0.55em);
+  border: var(--chess-tooltip-border, 1px solid color-mix(in srgb, CanvasText 15%, transparent));
+  border-radius: var(--chess-tooltip-radius, 0.25em);
+  box-shadow: var(--chess-tooltip-shadow, 0 4px 12px color-mix(in srgb, CanvasText 18%, transparent));
+
+  background-color: var(--chess-tooltip-bg, CanvasText);
+  color: var(--chess-tooltip-color, Canvas);
+  font-family: var(--chess-tooltip-font-family, var(--chess-font-family, Georgia, serif));
+  font-size: var(--chess-tooltip-font-size, 1rem);
+  font-weight: var(--chess-tooltip-font-weight, 400);
+  font-style: normal;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+
+.chess-tooltip[data-open="true"] {
+  animation: chess-tooltip-enter var(--chess-tooltip-duration, 120ms) ease both;
+}
+
+.chess-tooltip[data-pinned="true"] {
+  pointer-events: auto;
+}
+
+.chess-tooltip::before {
+  content: "";
+  position: absolute;
+  left: var(--chess-tooltip-arrow-x, 50%);
+  transform: translateX(-50%);
+  border-style: solid;
+}
+
+.chess-tooltip[data-side="top"] {
+  --chess-tooltip-enter-y: 0.2em;
+}
+
+.chess-tooltip[data-side="top"]::before {
+  top: 100%;
+  border-width: 0.3em 0.3em 0 0.3em;
+  border-color: var(--chess-tooltip-bg, CanvasText) transparent transparent transparent;
+}
+
+.chess-tooltip[data-side="bottom"] {
+  --chess-tooltip-enter-y: -0.2em;
+}
+
+.chess-tooltip[data-side="bottom"]::before {
+  bottom: 100%;
+  border-width: 0 0.3em 0.3em 0.3em;
+  border-color: transparent transparent var(--chess-tooltip-bg, CanvasText) transparent;
+}
+
+@keyframes chess-tooltip-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--chess-tooltip-enter-y, 0.2em));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chess-tooltip-anchor {
+    transition-duration: 0ms;
+  }
+
+  .chess-tooltip[data-open="true"] {
+    animation: none;
+  }
+}
