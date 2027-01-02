@@ -9,7 +9,7 @@ const NagPickerData = {
 
 const meta = preview.meta({
   component: NAGPicker,
-  title: "Annotation/Glyphs/NAGPicker",
+  title: "Glyphs/NAGPicker",
   tags: ['autodocs'],
   args: {
     ...NagPickerData

@@ -5,7 +5,7 @@ import { NAG } from './NAG'
 
 const meta = preview.meta({
   component: NAG,
-  title: "Annotation/Glyphs/NAG",
+  title: "Glyphs/NAG",
   tags: ['autodocs'],
   parameters: {
     docs: {
