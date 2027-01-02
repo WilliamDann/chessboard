@@ -38,7 +38,7 @@ export function Tooltip({
   delay = 120,
   longPressMs = 450,
   placement = "top",
-  pinOnClick = false,
+  pinOnClick = true,
   disabled = false,
 }: TooltipProps) {
   const isDisabled = disabled || info == null || info === false || info === "";

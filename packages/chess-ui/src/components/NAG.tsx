@@ -1,6 +1,7 @@
 import { NAGs } from "@williamdann/chess-state";
 
 import "./move.css";
+import { Tooltip } from "./Tooltip";
 
 type Props = {
   symbol: number
@@ -13,6 +14,8 @@ export function NAG({ symbol }: Props) {
     return <></>
 
   return (
-    <span className={nag.className} title={nag.description}>{nag.symbol}</span>
+    <Tooltip info={nag.description}>
+      <span className={nag.className}>{nag.symbol}</span>
+    </Tooltip>
   )
 }
