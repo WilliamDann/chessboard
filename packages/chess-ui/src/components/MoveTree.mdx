@@ -1,0 +1,43 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as MoveTreeStories from './MoveTree.stories';
+import * as LineStories from './Line.stories';
+import * as MoveStories from './Move.stories';
+
+<Meta title="Move Tree/Overview" />
+
+# Move Tree
+
+The move tree displays PGN games as an interactive sequence of moves, branching variations, numeric annotation glyphs (NAGs), and inline comments. All components synchronize through `ChessContext`.
+
+## Interactive Demo
+
+Try interacting with the board and move tree side by side:
+
+- **Jump to a position:** Click any move in the tree (including moves inside indented variations) to update the board.
+- **Play & branch:** Drag pieces on the board to append moves. Playing an alternative move from an earlier position creates a new variation automatically.
+- **Add or edit comments:** Hover or focus just after any move (or at the start of the game) to reveal the comment cursor and add a comment, or click an existing comment to edit it.
+
+<Canvas of={MoveTreeStories.WithBoard} />
+
+## Typography
+
+Opening comments support Markdown headings and dividers (`#`, `##`, `---`) styled for chapter titles and subtitles above annotated moves:
+
+<Canvas of={MoveTreeStories.Typography} />
+
+## Component Reference
+
+### `MoveTree`
+
+<Canvas of={MoveTreeStories.MultiGame} />
+<ArgTypes of={MoveTreeStories.Default} />
+
+### `Line`
+
+<Canvas of={LineStories.WithVariations} />
+<ArgTypes of={LineStories.Primary} />
+
+### `Move`
+
+<Canvas of={MoveStories.WithNAGs} />
+<ArgTypes of={MoveStories.Primary} />

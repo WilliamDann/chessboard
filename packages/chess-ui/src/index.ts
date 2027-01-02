@@ -5,6 +5,7 @@ export { MemoMove as Move, sameProps as sameMoveProps } from './components/Move'
 export type { MoveProps } from './components/Move'
 export { MemoMoveTreeLine as Line } from './components/Line'
 export { NAG } from './components/NAG'
+export { NAGPicker } from './components/NAGPicker'
 
 export {
   ChessContext,

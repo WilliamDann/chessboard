@@ -34,7 +34,9 @@ function Move({ node, path, moveNumber, turn, showMoveNumber }: MoveProps) {
     <>
       <button type='button' className='move' onClick={() => dispatch({ action: 'select', to: path })}>
         {showMoveNumber && <span className='move-number'>{moveLabel}</span>} {node.data.san}
-        {node.data.nags?.map(nag => <NAG key={nag} symbol={nag} />)}
+        {node.data.nags?.map(nag => (
+          <NAG key={nag} symbol={nag} />
+        ))}
       </button>
       <MemoComments
         path={path}

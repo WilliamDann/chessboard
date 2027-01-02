@@ -1,61 +1,133 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-import { parsePgn } from 'chessops/pgn'
-import { expect, fireEvent } from 'storybook/test'
-import { ChessContext, Move } from '@williamdann/chess-ui'
-import '@williamdann/chess-ui/style.css'
+import { useState } from 'react';
+import preview from '../../../.storybook/preview';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { ChessCommentsProvider } from './ChessCommentsProvider'
+import { Comment } from './Comment';
 
-const pgn = `[Event "ProseMirror comment example"]
-[Result "*"]
+const mockSave = fn<(text: string) => void>();
 
-1. e4 {King's **pawn** opening} *`
-
-const game = parsePgn(pgn)[0]
-if (!game) throw new Error('Expected Comment story PGN to parse')
-
-const e4 = game.moves.children[0]
-if (!e4) throw new Error('Expected e4 in Comment story PGN')
-
-const meta = {
-  title: 'Comments/ProseMirror Comment',
-  component: ChessCommentsProvider,
+const meta = preview.meta({
+  component: Comment,
+  title: 'Comments/Comment',
   tags: ['autodocs'],
-  args: { children: null },
-  render: () => (
-    <ChessCommentsProvider>
-      <ChessContext pgn={pgn}>
-        <div style={{ padding: '1rem' }}>
-          <Move node={e4} path={[0, 0]} moveNumber={1} turn="white" showMoveNumber />
-        </div>
-      </ChessContext>
-    </ChessCommentsProvider>
-  ),
+  args: {
+    text: 'Click this comment to edit it in **ProseMirror**.',
+    onSave: mockSave,
+  },
+  argTypes: {
+    onSave: { control: false },
+  },
+  beforeEach: () => {
+    mockSave.mockClear();
+  },
   parameters: {
-    layout: 'centered',
+    docs: {
+      description: {
+        component:
+          'Click-to-edit Markdown comment component that switches between CommentView and CommentInput.',
+      },
+    },
   },
-} satisfies Meta<typeof ChessCommentsProvider>
+});
 
-export default meta
-type Story = StoryObj<typeof meta>
+export const Primary = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: 'Displays the comment in read mode until clicked.',
+      },
+    },
+  },
+});
 
-export const RenderedMarkdown: Story = {
+export const Interactive = meta.story({
+  render: (args) => {
+    const [text, setText] = useState(args.text);
+    return (
+      <Comment
+        text={text}
+        onSave={(nextText) => {
+          setText(nextText);
+          args.onSave?.(nextText);
+        }}
+      />
+    );
+  },
+  args: {
+    text: 'Click to edit this **live** comment and save your changes.',
+  },
   play: async ({ canvasElement }) => {
-    const comment = canvasElement.querySelector('.comment')
-    if (!comment) throw new Error('Expected Markdown comment to render')
-    await expect(comment.querySelector('strong')).toHaveTextContent('pawn')
-  },
-}
+    const canvas = within(canvasElement);
 
-export const ProseMirrorEditor: Story = {
+    await userEvent.click(canvas.getByText(/live/));
+
+    const editor = canvasElement.querySelector<HTMLElement>('.ProseMirror')!;
+    await expect(editor).toBeVisible();
+
+    await userEvent.type(editor, ' Updated.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await expect(canvasElement.querySelector('.ProseMirror')).toBeNull();
+    await expect(canvas.getByText(/Updated\./)).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Stateful comment demonstrating the full click-to-edit, ProseMirror editing, and save cycle.',
+      },
+    },
+  },
+});
+
+export const EditAndSave = meta.story({
+  tags: ['!autodocs'],
+  args: {
+    text: 'Original comment.',
+  },
   play: async ({ canvasElement }) => {
-    const cursor = canvasElement.querySelector('.move-comment-cursor')
-    if (!cursor) throw new Error('Expected comment cursor control to render')
+    const canvas = within(canvasElement);
 
-    fireEvent.click(cursor)
+    await userEvent.click(canvas.getByText('Original comment.'));
 
-    const editor = canvasElement.querySelector('.comment-editor .ProseMirror')
-    if (!editor) throw new Error('Expected ProseMirror comment editor to open')
-    await expect(editor).toHaveTextContent('')
+    const editor = canvasElement.querySelector<HTMLElement>('.ProseMirror')!;
+    await userEvent.type(editor, ' More detail.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await expect(mockSave).toHaveBeenCalledWith('Original comment. More detail.');
+    await expect(canvasElement.querySelector('.ProseMirror')).toBeNull();
   },
-}
+  parameters: {
+    docs: {
+      description: {
+        story: 'Clicking the comment opens the ProseMirror editor and saving calls onSave and returns to view mode.',
+      },
+    },
+  },
+});
+
+export const EditAndCancel = meta.story({
+  tags: ['!autodocs'],
+  args: {
+    text: 'Unchanged comment.',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByText('Unchanged comment.'));
+
+    const editor = canvasElement.querySelector<HTMLElement>('.ProseMirror')!;
+    await userEvent.type(editor, 'Ignored ');
+    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+
+    await expect(mockSave).not.toHaveBeenCalled();
+    await expect(canvasElement.querySelector('.ProseMirror')).toBeNull();
+    await expect(canvas.getByText('Unchanged comment.')).toBeVisible();
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Canceling edit mode discards changes and returns to CommentView without calling onSave.',
+      },
+    },
+  },
+});

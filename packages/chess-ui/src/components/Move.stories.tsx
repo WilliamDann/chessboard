@@ -1,191 +1,222 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
-import { parsePgn } from 'chessops/pgn'
-import { expect, fireEvent } from 'storybook/test'
+import type { Dispatch } from 'react';
+import type { ChessAction } from '@williamdann/chess-state';
 
-import { ChessContext } from '../Context'
-import { useChessState } from '../hooks/useChessState'
-import { MemoMove } from './Move'
-import type { MoveProps } from './Move'
+import preview from '../../../../.storybook/preview';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import { ChildNode, type PgnNodeData } from 'chessops/pgn';
 
-const pgn = `[Event "Move component examples"]
-[Result "*"]
+import { ChessDispatchContext } from '../Context';
+import { MemoMove as Move } from './Move';
 
-1. e4 e5 (1... c5) *`
+const mockDispatch = fn<Dispatch<ChessAction>>();
 
-const annotatedPgn = `[Event "Move annotation example"]
-[Result "*"]
-
-1. e4! *`
-
-const commentedPgn = `[Event "Move comment example"]
-[Result "*"]
-
-1. e4 {King's pawn opening} *`
-
-const game = parsePgn(pgn)[0]
-if (!game) throw new Error('Expected the Move story PGN to parse')
-
-const e4 = game.moves.children[0]
-if (!e4) throw new Error('Expected e4 in the Move story PGN')
-
-const e5 = e4.children[0]
-const c5 = e4.children[1]
-if (!e5 || !c5) throw new Error('Expected e5 and c5 in the Move story PGN')
-
-const annotatedGame = parsePgn(annotatedPgn)[0]
-if (!annotatedGame) throw new Error('Expected the annotated Move story PGN to parse')
-
-const annotatedE4 = annotatedGame.moves.children[0]
-if (!annotatedE4) throw new Error('Expected e4 in the annotated Move story PGN')
-
-const commentedGame = parsePgn(commentedPgn)[0]
-if (!commentedGame) throw new Error('Expected the commented Move story PGN to parse')
-
-const commentedE4 = commentedGame.moves.children[0]
-if (!commentedE4) throw new Error('Expected e4 in the commented Move story PGN')
-
-const moveExamples = {
-  e4: { node: e4, path: [0, 0], moveNumber: 1, turn: 'white' as const, showMoveNumber: true },
-  e5: { node: e5, path: [0, 0, 0], moveNumber: 1, turn: 'black' as const, showMoveNumber: true },
-  c5: { node: c5, path: [0, 0, 1], moveNumber: 1, turn: 'black' as const, showMoveNumber: true },
-  annotated: { node: annotatedE4, path: [0, 0], moveNumber: 1, turn: 'white' as const, showMoveNumber: true },
-  commented: { node: commentedE4, path: [0, 0], moveNumber: 1, turn: 'white' as const, showMoveNumber: true },
+function makeMoveNode(data: PgnNodeData): ChildNode<PgnNodeData> {
+  return new ChildNode<PgnNodeData>(data);
 }
 
-type MoveExample = keyof typeof moveExamples
-type MoveStoryArgs = MoveProps & { example: MoveExample }
-
-function SelectedPath() {
-  const { cursor } = useChessState()
-
-  return (
-    <div aria-live="polite" style={{ padding: '0.75rem 1rem' }}>
-      Selected path: {cursor.join(' → ')}
-    </div>
-  )
-}
-
-const meta = {
-  title: 'Chess/Move',
-  component: MemoMove,
+const meta = preview.meta({
+  component: Move,
+  title: "Move Tree/Move",
   tags: ['autodocs'],
-  args: { ...moveExamples.e4, example: 'e4' },
-  render: ({ example }) => {
-    const storyPgn = example === 'annotated'
-      ? annotatedPgn
-      : example === 'commented'
-        ? commentedPgn
-        : pgn
-
-    return (
-      <ChessContext pgn={storyPgn}>
-        <div style={{ display: 'inline-block', border: '1px solid color-mix(in srgb, CanvasText 18%, transparent)', borderRadius: '0.5rem' }}>
-          <div style={{ padding: '1rem' }}>
-            <MemoMove {...moveExamples[example]} />
-          </div>
-          <SelectedPath />
-        </div>
-      </ChessContext>
-    )
-  },
+  decorators: [
+    (Story) => (
+      <ChessDispatchContext.Provider value={mockDispatch}>
+        <Story />
+      </ChessDispatchContext.Provider>
+    ),
+  ],
   argTypes: {
-    node: { control: false, description: 'The parsed PGN node rendered by this move, including any NAG annotations.' },
-    path: { control: false, description: 'The ChessPath dispatched when this move is clicked.' },
-    moveNumber: { control: false, description: 'The full move number displayed alongside SAN.' },
-    turn: { control: false, description: 'The side that played this move.' },
-    showMoveNumber: { control: false, description: 'Whether to show the move number label.' },
-    example: {
-      control: 'select',
-      options: ['e4', 'e5', 'c5', 'annotated', 'commented'],
-      description: 'Select a move from the sample PGN.',
-    },
+    node: { control: false },
+    path: { control: false },
+  },
+  beforeEach: () => {
+    mockDispatch.mockClear();
   },
   parameters: {
-    layout: 'centered',
     docs: {
       description: {
-        component: `
-Renders one numbered SAN move as a clickable control. Move requires a ChessContext provider because clicking it dispatches the supplied path as the current selection.
+        component: "Displays a chess move inside the move tree."
+      }
+    }
+  }
+});
 
-Its required data is the PGN node, its ChessPath, the move number, and whose turn it is. NAG annotations in node.data.nags are rendered after the SAN as symbols such as !, ?, !!, ??, !?, and ?!; hovering a symbol shows its description.
-
-PGN comments in node.data.comments render beside, but outside, the move button.
-
-MoveTree supplies these values when it recursively renders a complete game; use that component for a full move list. The story wrapper supplies a context and sample move data so each case can be explored on its own.
-        `,
-      },
-    },
+export const Primary = meta.story({
+  args: {
+    node: makeMoveNode({ san: 'e4' }),
+    path: [0, 0],
+    moveNumber: 1,
+    turn: 'white',
+    showMoveNumber: true,
   },
-} satisfies Meta<MoveStoryArgs>
-
-export default meta
-type Story = StoryObj<typeof meta>
-
-export const WhiteMove: Story = {
-  args: { example: 'e4' },
   parameters: {
-    docs: { description: { story: 'A White move displays the move number followed by SAN.' } },
+    docs: {
+      description: {
+        story: "A white move displayed with its move number."
+      }
+    }
+  }
+});
+
+export const BlackMoveWithNumber = meta.story({
+  args: {
+    node: makeMoveNode({ san: 'c5' }),
+    path: [0, 0, 0],
+    moveNumber: 1,
+    turn: 'black',
+    showMoveNumber: true,
   },
-}
-
-export const BlackMove: Story = {
-  args: { example: 'e5' },
   parameters: {
-    docs: { description: { story: 'A Black move uses the ellipsis form of the move number.' } },
+    docs: {
+      description: {
+        story: "A black move prefixed with an ellipsis move number (e.g. at the start of a variation or after a comment)."
+      }
+    }
+  }
+});
+
+export const BlackMoveInline = meta.story({
+  args: {
+    node: makeMoveNode({ san: 'e5' }),
+    path: [0, 0, 0],
+    moveNumber: 1,
+    turn: 'black',
+    showMoveNumber: false,
   },
-}
-
-export const VariationMove: Story = {
-  args: { example: 'c5' },
   parameters: {
-    docs: { description: { story: 'Clicking a variation move dispatches its distinct path.' } },
+    docs: {
+      description: {
+        story: "A black move rendered immediately after white's move without repeating the move number."
+      }
+    }
+  }
+});
+
+export const WithNAGs = meta.story({
+  args: {
+    node: makeMoveNode({ san: 'Nxd4', nags: [5] }),
+    path: [0, 0, 0, 0],
+    moveNumber: 7,
+    turn: 'black',
+    showMoveNumber: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "Renders inline numeric annotation glyphs (NAGs) alongside the move text."
+      }
+    }
+  }
+});
+
+export const WithComments = meta.story({
+  args: {
+    node: makeMoveNode({
+      san: 'e4',
+      comments: ['Controls the center immediately.'],
+    }),
+    path: [0, 0],
+    moveNumber: 1,
+    turn: 'white',
+    showMoveNumber: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "Displays move comments after the move button."
+      }
+    }
+  }
+});
+
+export const SelectMove = meta.story({
+  tags: ['!autodocs'],
+  args: {
+    node: makeMoveNode({ san: 'e4' }),
+    path: [0, 0],
+    moveNumber: 1,
+    turn: 'white',
+    showMoveNumber: true,
   },
   play: async ({ canvasElement }) => {
-    const move = canvasElement.querySelector('.move')
-    if (!move) throw new Error('Expected the move control to render')
+    const canvas = within(canvasElement);
+    const moveButton = canvas.getByRole('button', { name: /1\. e4/ });
 
-    fireEvent.click(move)
+    await userEvent.click(moveButton);
 
-    await expect(canvasElement.querySelector('[aria-live="polite"]'))
-      .toHaveTextContent('Selected path: 0 → 0 → 1')
+    await expect(mockDispatch).toHaveBeenCalledWith({
+      action: 'select',
+      to: [0, 0],
+    });
   },
-}
-
-export const AnnotatedMove: Story = {
-  args: { example: 'annotated' },
   parameters: {
-    docs: { description: { story: 'A PGN NAG annotation is displayed after the move; hover over it for its description.' } },
-  },
-}
+    docs: {
+      description: {
+        story: "Clicking the move dispatches a select action for its path."
+      }
+    }
+  }
+});
 
-export const CommentedMove: Story = {
-  args: { example: 'commented' },
-  parameters: {
-    docs: { description: { story: 'A PGN comment is displayed beside the move, outside the clickable button.' } },
+export const AddComment = meta.story({
+  tags: ['!autodocs'],
+  args: {
+    node: makeMoveNode({ san: 'e4' }),
+    path: [0, 0],
+    moveNumber: 1,
+    turn: 'white',
+    showMoveNumber: true,
   },
   play: async ({ canvasElement }) => {
-    const move = canvasElement.querySelector('button.move')
-    const comment = canvasElement.querySelector('.comment')
-    if (!move || !comment) throw new Error('Expected the move button and comment to render')
+    const canvas = within(canvasElement);
+    const addButton = canvas.getByRole('button', { name: 'Add comment after e4' });
 
-    await expect(comment).toHaveTextContent("King's pawn opening")
-    await expect(move.contains(comment)).toBe(false)
+    await userEvent.click(addButton);
+
+    const input = canvas.getByRole('textbox');
+    await userEvent.type(input, 'Strong opening move.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await expect(mockDispatch).toHaveBeenCalledWith({
+      action: 'update',
+      path: [0, 0],
+      data: { comments: ['Strong opening move.'] },
+    });
   },
-}
-
-export const AddComment: Story = {
-  args: { example: 'e4' },
   parameters: {
-    docs: { description: { story: 'Hovering the end of a move reveals a comment cursor; clicking it opens a blank comment editor.' } },
+    docs: {
+      description: {
+        story: "Clicking the comment cursor opens the comment input and dispatches an update action on save."
+      }
+    }
+  }
+});
+
+export const CancelAddComment = meta.story({
+  tags: ['!autodocs'],
+  args: {
+    node: makeMoveNode({ san: 'e4' }),
+    path: [0, 0],
+    moveNumber: 1,
+    turn: 'white',
+    showMoveNumber: true,
   },
   play: async ({ canvasElement }) => {
-    const cursor = canvasElement.querySelector('.move-comment-cursor')
-    if (!cursor) throw new Error('Expected the comment cursor control to render')
+    const canvas = within(canvasElement);
+    const addButton = canvas.getByRole('button', { name: 'Add comment after e4' });
 
-    fireEvent.click(cursor)
+    await userEvent.click(addButton);
+    await expect(canvas.getByRole('textbox')).toBeVisible();
 
-    const editor = canvasElement.querySelector('.comment-editor textarea')
-    if (!editor) throw new Error('Expected a blank comment editor to open')
-    await expect(editor).toHaveValue('')
+    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+    await expect(canvas.queryByRole('textbox')).toBeNull();
+    await expect(mockDispatch).not.toHaveBeenCalled();
   },
-}
+  parameters: {
+    docs: {
+      description: {
+        story: "Canceling the comment input closes it without dispatching an update."
+      }
+    }
+  }
+});

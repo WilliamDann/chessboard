@@ -1,0 +1,116 @@
+
+.nag-picker {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, 28rem);
+  max-height: 100%;
+  min-height: 0;
+  font-family: var(--chess-font-family, Georgia, serif);
+}
+
+.nag-picker input[type="search"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: CanvasText;
+  background-color: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 0.2em;
+}
+
+.nag-picker input[type="search"]:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: 1px;
+}
+
+.nag-list {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: calc(3ch + 1rem) calc(2em + 1rem) minmax(0, 1fr);
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-height: var(--chess-nag-picker-max-height, min(18rem, 45dvh));
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  list-style: none;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.nag-empty {
+  grid-column: 1 / -1;
+  padding: 0.5rem;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+  text-align: center;
+}
+
+.nag-item {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.nag-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: stretch;
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: CanvasText;
+  text-align: left;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.nag-item:last-child .nag-row {
+  border-bottom: none;
+}
+
+.nag-row:hover {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.nag-row:active {
+  background-color: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.nag-row:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  outline-offset: -1.5px;
+}
+
+.nag-row > span {
+  display: flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+}
+
+.nag-row > span + span {
+  border-left: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.nag-number {
+  font-variant-numeric: tabular-nums;
+}
+
+.nag-symbol {
+  justify-content: center;
+}
+
+.nag-symbol .nag {
+  margin-inline-start: 0;
+}

@@ -35,4 +35,4 @@
 - **`Chessboard`** — Context-connected chessboard that renders the `useSelected()` position and dispatches `addMove` on piece moves.
 - **`MoveTree`** — Renders the active game's move tree, variations, comments, NAGs, and a game selector when multiple games are loaded.
 	- **`Line`** / **`Move`** (`sameMoveProps`, `MoveProps`) — Memoized building blocks used by `MoveTree` to render lines, variations, and individual moves.
-	- **`NAG`** (`{ symbol: number }`) — Renders a NAG symbol with its description tooltip and styling class.
+	- **`NAG`** (`{ symbol: number, tooltip?: boolean }`) — Renders a NAG symbol (or fallback tag icon) with an optional description tooltip and styling class.
